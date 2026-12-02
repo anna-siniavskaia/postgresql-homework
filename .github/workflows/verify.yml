@@ -14,6 +14,15 @@ jobs:
         run: docker compose up --detach --wait db
       - name: Run database checks again
         run: docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U homework -d homework -f /tests/verify.sql
+      - name: Verify the demo preserves data across restarts
+        run: |
+          docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U homework -d homework \
+            -c "CREATE TABLE public.demo_restart_probe (value text); INSERT INTO public.demo_restart_probe VALUES ('preserved');"
+          docker compose stop db
+          sh scripts/demo.sh
+          result=$(docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U homework -d homework \
+            -Atc "SELECT value FROM public.demo_restart_probe")
+          test "$result" = preserved
       - name: Show PostgreSQL logs on failure
         if: failure()
         run: docker compose logs --no-color db

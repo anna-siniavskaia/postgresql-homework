@@ -10,6 +10,8 @@ Docker Desktop with Docker Compose is required.
 sh scripts/demo.sh
 ```
 
+Repeated launches reuse the existing database volume and preserve your changes. The seed data and its integrity checks run when PostgreSQL initializes a fresh volume.
+
 After startup, browse the tables in Adminer at [http://localhost:8088](http://localhost:8088).
 
 | Adminer field | Value |
@@ -66,7 +68,7 @@ Stop the containers with this command.
 docker compose down
 ```
 
-Remove the local database volume and rebuild everything from scratch with these commands.
+To intentionally delete local database contents and rebuild from the seed data, run these commands.
 
 ```bash
 docker compose down --volumes
