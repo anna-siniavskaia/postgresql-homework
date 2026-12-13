@@ -62,6 +62,14 @@ Key files include the following.
 - [`sql/60_demo_queries.sql`](sql/60_demo_queries.sql) contains queries for exploring the database.
 - [`tests/verify.sql`](tests/verify.sql) verifies row counts, constraints, views, and query results.
 
+Run the example queries to inspect the available tables, reservation schedule, payment summary, and a table availability search.
+
+```bash
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U homework -d homework -P pager=off -f /sql/60_demo_queries.sql
+```
+
+The [GitHub Actions workflow](.github/workflows/verify.yml) runs the same queries and saves the results as the `postgresql-example-queries` artifact.
+
 Stop the containers with this command.
 
 ```bash

@@ -14,6 +14,18 @@ jobs:
         run: docker compose up --detach --wait db
       - name: Run database checks again
         run: docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U homework -d homework -f /tests/verify.sql
+      - name: Run the example SQL queries
+        run: |
+          docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U homework -d homework \
+            -P pager=off -f /sql/60_demo_queries.sql > example-query-results.txt
+
+      - name: Upload the example query results
+        uses: actions/upload-artifact@v7
+        with:
+          name: postgresql-example-queries
+          path: example-query-results.txt
+          if-no-files-found: error
+
       - name: Verify the demo preserves data across restarts
         run: |
           docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U homework -d homework \
